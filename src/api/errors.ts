@@ -28,14 +28,36 @@ export function normalizeApiError(status: number, payload: unknown): ApiError {
 }
 
 function isValidationPayload(payload: unknown): payload is ValidationErrorResponse {
+  if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
+    return false
+  }
+
+  const record = payload as Record<string, unknown>
+
   return (
-    typeof payload === 'object' &&
-    payload !== null &&
-    'message' in payload &&
-    'errors' in payload
+    typeof record.message === 'string' &&
+    isValidationErrorRecord(record.errors)
   )
 }
 
 function isMessagePayload(payload: unknown): payload is { message: string } {
-  return typeof payload === 'object' && payload !== null && 'message' in payload
+  return (
+    typeof payload === 'object' &&
+    payload !== null &&
+    !Array.isArray(payload) &&
+    typeof (payload as Record<string, unknown>).message === 'string'
+  )
+}
+
+function isValidationErrorRecord(value: unknown): value is Record<string, string[]> {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.values(value).every(isStringArray)
+  )
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string')
 }

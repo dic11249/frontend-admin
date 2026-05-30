@@ -31,7 +31,7 @@ export interface PaginatedResponse<T> {
 }
 
 export interface Permission {
-  id: string
+  id: number
   name: string
   guard_name: string
   created_at: string
@@ -39,7 +39,7 @@ export interface Permission {
 }
 
 export interface Role {
-  id: string
+  id: number
   name: string
   guard_name: string
   permissions: string[] | string

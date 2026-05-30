@@ -1,4 +1,4 @@
-import { normalizeApiError } from './errors'
+import { ApiError, normalizeApiError } from './errors'
 
 const API_BASE_URL = 'http://backend-admin.test/api'
 const TOKEN_KEY = 'frontend-admin-token'
@@ -53,5 +53,18 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
 async function parseJson(response: Response): Promise<unknown> {
   const text = await response.text()
-  return text ? JSON.parse(text) : null
+
+  if (!text) {
+    return null
+  }
+
+  try {
+    return JSON.parse(text)
+  } catch {
+    if (!response.ok) {
+      return null
+    }
+
+    throw new ApiError('Response was not valid JSON.', response.status)
+  }
 }
