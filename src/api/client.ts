@@ -3,6 +3,12 @@ import { ApiError, normalizeApiError } from './errors'
 const API_BASE_URL = 'http://backend-admin.test/api'
 const TOKEN_KEY = 'frontend-admin-token'
 
+let unauthorizedHandler: (() => void) | null = null
+
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  unauthorizedHandler = handler
+}
+
 export function getStoredToken(): string | null {
   return sessionStorage.getItem(TOKEN_KEY)
 }
@@ -45,6 +51,10 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const payload = await parseJson(response)
 
   if (!response.ok) {
+    if (response.status === 401) {
+      unauthorizedHandler?.()
+    }
+
     throw normalizeApiError(response.status, payload)
   }
 

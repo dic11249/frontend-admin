@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { clearStoredToken, getStoredToken, setStoredToken } from '@/api/client'
+import { clearStoredToken, getStoredToken, setStoredToken, setUnauthorizedHandler } from '@/api/client'
 import { login as loginRequest, logout as logoutRequest, me } from '@/api/modules/auth'
 import type { LoginPayload, User } from '@/api/types'
 
@@ -50,6 +50,8 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = null
     clearStoredToken()
   }
+
+  setUnauthorizedHandler(() => clearAuth())
 
   function hasPermission(permission?: string) {
     if (!permission) {
