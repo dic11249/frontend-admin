@@ -162,6 +162,8 @@ select {
     var(--shell-ink);
   color: rgba(255, 255, 255, 0.92);
   box-shadow: 18px 0 50px rgba(15, 23, 42, 0.2);
+  transition: width 0.22s ease, padding 0.22s ease;
+  overflow: hidden;
 }
 
 .admin-shell__aside::after {
@@ -183,6 +185,7 @@ select {
   align-items: center;
   gap: 14px;
   padding: 8px 6px 14px;
+  min-height: 60px;
 }
 
 .admin-shell__brand-mark {
@@ -273,12 +276,22 @@ select {
   cursor: pointer;
   transition:
     transform 0.2s ease,
-    background-color 0.2s ease;
+    background-color 0.2s ease,
+    padding 0.22s ease;
 }
 
 .admin-shell__collapse:hover {
   background: rgba(255, 255, 255, 0.08);
   transform: translateY(-1px);
+}
+
+.admin-shell__aside.is-collapsed .admin-shell__collapse {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.admin-shell__aside.is-collapsed .admin-shell__collapse .el-icon {
+  margin: 0;
 }
 
 .admin-shell__aside-footer,

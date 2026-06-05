@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
 import {
+  ArrowLeft,
   ArrowRight,
   Menu,
   Operation,
@@ -51,6 +52,8 @@ const userInitials = computed(() => {
     .map(part => part.charAt(0).toUpperCase())
     .join('')
 })
+
+const collapseIcon = computed(() => (isSidebarCollapsed.value ? ArrowRight : ArrowLeft))
 
 function updateViewportState() {
   isDesktop.value = window.innerWidth >= 1024
@@ -145,9 +148,15 @@ onBeforeUnmount(() => {
         </el-menu>
       </div>
 
-      <button class="admin-shell__collapse" type="button" @click="toggleSidebar">
-        <el-icon><ArrowRight /></el-icon>
-        <span>{{ isSidebarCollapsed ? 'Expand' : 'Collapse' }}</span>
+      <button
+        class="admin-shell__collapse"
+        type="button"
+        :aria-label="isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+        :title="isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+        @click="toggleSidebar"
+      >
+        <el-icon><component :is="collapseIcon" /></el-icon>
+        <span v-if="!isSidebarCollapsed">{{ 'Collapse' }}</span>
       </button>
 
       <div v-if="!isSidebarCollapsed" class="admin-shell__aside-footer">
