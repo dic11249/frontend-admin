@@ -144,6 +144,8 @@ select {
 
 .admin-shell {
   min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
   background:
     radial-gradient(circle at top left, rgba(124, 58, 237, 0.1), transparent 32%),
     linear-gradient(180deg, #edf2f7 0%, #e8edf3 100%);
@@ -164,6 +166,7 @@ select {
   box-shadow: 18px 0 50px rgba(15, 23, 42, 0.2);
   transition: width 0.22s ease, padding 0.22s ease;
   overflow: hidden;
+  height: 100vh;
 }
 
 .admin-shell__aside::after {
@@ -341,6 +344,10 @@ select {
 
 .admin-shell__content {
   min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   position: relative;
 }
 
@@ -357,9 +364,7 @@ select {
 }
 
 .admin-shell__header {
-  position: sticky;
-  top: 0;
-  z-index: 4;
+  flex: none;
   height: auto;
   min-height: 80px;
   display: flex;
@@ -437,6 +442,9 @@ select {
 }
 
 .admin-shell__main {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
   padding: 24px;
 }
 
