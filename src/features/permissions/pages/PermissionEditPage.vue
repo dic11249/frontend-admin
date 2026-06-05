@@ -13,6 +13,7 @@ const router = useRouter()
 const formRef = ref<FormInstance>()
 const loading = ref(false)
 const saving = ref(false)
+const loadError = ref<string | null>(null)
 const form = reactive({
   name: '',
 })
@@ -32,13 +33,20 @@ function applyValidationErrors(error: ApiError) {
 
 async function loadPermission() {
   loading.value = true
+  loadError.value = null
 
   try {
     const response = await getPermission(String(route.params.id))
     form.name = response.data.name
   } catch (error) {
-    ElMessage.error(error instanceof Error ? error.message : 'Failed to load permission.')
-    await router.replace({ name: 'permissions.index' })
+    if (error instanceof ApiError && error.status === 404) {
+      ElMessage.error('Permission not found.')
+      await router.replace({ name: 'permissions.index' })
+      return
+    }
+
+    loadError.value = error instanceof Error ? error.message : 'Failed to load permission.'
+    ElMessage.error(loadError.value)
   } finally {
     loading.value = false
   }
@@ -89,7 +97,19 @@ onMounted(() => {
       description="Update the permission name and keep the RBAC catalog tidy."
     />
 
-    <el-card v-loading="loading" class="page-card" shadow="never">
+    <div v-if="loadError" class="page-status">
+      <el-alert
+        :title="loadError"
+        type="error"
+        show-icon
+        :closable="false"
+      />
+      <el-button @click="loadPermission">
+        Retry
+      </el-button>
+    </div>
+
+    <el-card v-else v-loading="loading" class="page-card" shadow="never">
       <el-form
         ref="formRef"
         :model="form"
@@ -113,3 +133,11 @@ onMounted(() => {
     </el-card>
   </section>
 </template>
+
+<style scoped>
+.page-status {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+</style>

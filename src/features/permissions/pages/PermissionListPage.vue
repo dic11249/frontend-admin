@@ -17,6 +17,7 @@ const page = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
 const loading = ref(false)
+const loadError = ref<string | null>(null)
 const deletingId = ref<number | null>(null)
 
 function formatDate(value: string) {
@@ -25,6 +26,7 @@ function formatDate(value: string) {
 
 async function loadPermissions(targetPage = page.value) {
   loading.value = true
+  loadError.value = null
 
   try {
     const response = await listPermissions(targetPage)
@@ -33,16 +35,14 @@ async function loadPermissions(targetPage = page.value) {
     pageSize.value = response.meta.per_page
     total.value = response.meta.total
   } catch (error) {
-    rows.value = []
-    total.value = 0
-    ElMessage.error(error instanceof Error ? error.message : 'Failed to load permissions.')
+    loadError.value = error instanceof Error ? error.message : 'Failed to load permissions.'
+    ElMessage.error(loadError.value)
   } finally {
     loading.value = false
   }
 }
 
 function handlePageChange(nextPage: number) {
-  page.value = nextPage
   void loadPermissions(nextPage)
 }
 
@@ -53,8 +53,7 @@ async function handleDelete(row: Permission) {
     await deletePermission(row.id)
 
     if (rows.value.length === 1 && page.value > 1) {
-      page.value -= 1
-      await loadPermissions(page.value)
+      await loadPermissions(page.value - 1)
       return
     }
 
@@ -88,7 +87,19 @@ onMounted(() => {
       </template>
     </PageHeader>
 
-    <el-card class="page-card" shadow="never">
+    <div v-if="loadError" class="page-status">
+      <el-alert
+        :title="loadError"
+        type="error"
+        show-icon
+        :closable="false"
+      />
+      <el-button @click="loadPermissions(page)">
+        Retry
+      </el-button>
+    </div>
+
+    <el-card v-else class="page-card" shadow="never">
       <el-table
         v-loading="loading"
         :data="rows"
@@ -140,6 +151,12 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.page-status {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .permission-list__pagination {
   display: flex;
   justify-content: flex-end;
