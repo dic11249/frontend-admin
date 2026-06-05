@@ -50,14 +50,14 @@ async function handleSubmit() {
   }
 
   clearFieldErrors()
+  submitting.value = true
 
   const valid = await formRef.value?.validate().catch(() => false)
 
   if (!valid) {
+    submitting.value = false
     return
   }
-
-  submitting.value = true
 
   try {
     await auth.login({
