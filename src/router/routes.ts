@@ -5,11 +5,11 @@ import { permissions } from '@/config/permissions'
 export const routes: RouteRecordRaw[] = [
   {
     path: '/login',
-    name: 'login',
     component: () => import('@/layouts/AuthLayout.vue'),
     children: [
       {
         path: '',
+        name: 'login',
         component: () => import('@/views/LoginPage.vue'),
         meta: { title: 'Login' },
       },
